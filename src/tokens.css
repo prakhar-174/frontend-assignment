@@ -1,0 +1,62 @@
+:root {
+  /* Colors */
+  --page: #f4f1e6;
+  --sidebar: #ebe7d9;
+  --rule: #ddd8c8;
+  --ink: #23211c;
+  --ink-soft: #57534a;
+  --muted: #8f8a7d;
+  --faint: #b3ae9f;
+  --accent: #b8742f;
+  --todo: #8a8578;
+  --done: #5f7a4c;
+  --overdue: #c0392b;
+
+  /* Font families */
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  /* Type sizes */
+  --text-2xs: 10px;
+  --text-xs: 10.5px;
+  --text-sm: 12.5px;
+  --text-base: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-brand: 19px;
+  --text-h1: 44px;
+
+  /* Line heights */
+  --lh-tight: 1.1;
+  --lh-base: 1.4;
+
+  /* Letter spacing */
+  --ls-tight: -0.01em;
+  --ls-xs: 0.02em;
+  --ls-sm: 0.1em;
+  --ls-wide: 0.14em;
+
+  /* Spacing & layout */
+  --space-3xs: 3px;
+  --space-2xs: 4px;
+  --space-xs: 5px;
+  --space-sm: 8px;
+  --space-md: 10px;
+  --space-lg: 14px;
+  --space-xl: 18px;
+  --space-2xl: 20px;
+  --space-3xl: 22px;
+  --space-4xl: 24px;
+  --space-5xl: 26px;
+  --space-6xl: 34px;
+  --space-7xl: 44px;
+  --space-8xl: 60px;
+
+  --sidebar-width: 218px;
+  --border-thin: 1px;
+  --border-double: 3px;
+  --status-mark: 7px;
+  --status-dot: 8px;
+  --status-tri-half: 4.5px;
+}
