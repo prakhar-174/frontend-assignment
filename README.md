@@ -2,7 +2,7 @@
 
 A redesign of the **All work** screen (`50` jobs across `5` clients in `public/data/*.json`, anchored to `today = "2026-11-20"`). Built to answer what matters in under 5 seconds at 10 am, across laptop (`1366px`) and phone (`375px` / `320px`), in light and dark themes.
 
-**Live link:** `[Add deployed URL after deploying to Vercel]`
+**Live link:** `https://frontend-assignment-phi-ruddy.vercel.app/`
 
 ## Run locally
 
