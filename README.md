@@ -1,58 +1,39 @@
-# Frontend assignment: "What do I do first?"
+# All work — Production Studio Work Tracker
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+A redesign of the **All work** screen (`50` jobs across `5` clients in `public/data/*.json`, anchored to `today = "2026-11-20"`). Built to answer what matters in under 5 seconds at 10 am, across laptop (`1366px`) and phone (`375px` / `320px`), in light and dark themes.
 
-![The starting screen](docs/starting-screen.png)
+**Live link:** `[Add deployed URL after deploying to Vercel]`
 
-All names, clients and brands in this repo are made up.
-
-## Your task
-
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
-
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
-
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
-
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
-
-**Time:** about 5 hours in total. Take up to 5 days.
-
-**AI tools are allowed.** Add a short note on how you used them.
-
-## Run it
-
-No install needed. From this folder:
+## Run locally
 
 ```bash
-python3 -m http.server 8000
-# or: npx serve .
+npm install
+npm run dev
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+Verification scripts: `npm test` (Vitest), `npm run build` (Vite), `npm run lint` (`oxlint`).
 
-## The data
+## My 3 morning questions
 
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
+1. **What is late?** — Top **What is late? (`10`)** filter card + pinned **Overdue** group sorted oldest-first, flagged by a `3px` left rail, caution icon, and `Xd late` tag.
+2. **What is stuck (blocked or waiting on the client)?** — Top **What is stuck? (`12`)** filter card (`4 blocked · 8 client review`) + dedicated **Blocked** (solid border, stop icon) and **Waiting on client** (dashed border, clock icon) groups and pills.
+3. **What is due today or next, and who has it?** — Top **Due today & next 7d (`18`)** filter card (`5 due today · 13 next 7 days`), **Due today** and **Upcoming** groups sorted by due date then priority, `Today: Fri, Nov 20, 2026` + `41 open · 9 done` in the header, and owner chips showing full names and roles on hover, focus, or click.
 
-You may add fields if your design needs them; say which and why.
+## My design & product choices
 
-## How to submit
+- **Chose a dense operational ledger over decorative layout (`DESIGN.md`):** I prioritized scan speed, `tabular-nums`, and strict WCAG AA contrast (`>= 4.5:1` text, `>= 3:1` control borders in both themes) over decorative styling, and made sure late and blocked work stand out via icons, borders, and grouping—not color alone.
+- **Removed dead navigation:** I cut the static left sidebar (`Shoots`, `Post`, `Deliveries`, `Admin`, `Hiring`, and non-working client links) because those routes had no data and took ~218px of screen width, replacing it with clickable summary counters and URL-synced `Client`, `Owner`, `Status`, and search filters.
+- **Grouped by first-match urgency with open totals on top:** Instead of a flat 50-row ID-sorted list, I grouped jobs into **Overdue**, **Blocked**, **Due today**, **Waiting on client**, **Upcoming**, and collapsed **Done**—each job appears once, while retaining tags for overlapping conditions (e.g., an overdue `Blocked` job stays in **Overdue** with its `Blocked` badge). Summary cards always count across *all* open jobs (`10`, `12`, `18`) and filter across groups when clicked.
+- **Moved metadata without dropping fields:** I kept `client · brand · type` directly on each row's secondary line, surfaced `41 open · 9 done` in the header, and moved `id`, ISO due dates, and full owner roles (`people-and-clients.json`) into a keyboard-accessible in-place row expansion (`aria-expanded`) instead of a heavy modal/drawer.
+- **Built for real states & mobile:** I added `?state=normal|empty|overloaded`, generating `250` (`5x`) jobs with unique IDs, distinct empty vs. no-results panels, `10`-row group truncation (`Show all`) so `250` items remain scannable, collapsible filters + `44px` touch targets at `375px`, and a no-flash theme script (`public/theme-init.js`) paired with strict CSP headers in `vercel.json`.
 
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
+## Data fields added
 
-## What we look at
+None. All items come directly from `public/data/work-items.json` and `public/data/people-and-clients.json`; overdue checks, relative dates, `5x` unique IDs, and owner lookups are computed in `src/lib/workLogic.js`.
 
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+## How I used AI
+
+I kept the workflow phased (`AGENTS.md`), reviewing each step before moving forward:
+- Used AI to audit the initial JSON counts, compare two design directions (`ui-ux-pro-max`), and verify WCAG AA contrast math for light and dark tokens in `DESIGN.md`.
+- Guided the port to React + Vite (without UI/router/state libraries), then directed the urgency grouping, URL-persisted filters, mobile/accessibility pass, Vitest tests (`13` passing), and security audit (`vercel.json`, URL param sanitization, `.gitignore`).
+- Ran a strict review pass to surface `41 open` on screen, fix a render initialization-order crash in `src/App.jsx`, and verify with `npm test`, `npm run build`, and `npm run lint`.
