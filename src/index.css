@@ -645,11 +645,13 @@ select:focus-visible,
   font-weight: 500;
   line-height: var(--lh-snug);
   color: var(--text-primary);
+  overflow-wrap: anywhere;
 }
 
 .work-row-meta {
   font-size: var(--text-sm);
   color: var(--text-secondary);
+  overflow-wrap: anywhere;
 }
 
 .work-row-priority {
@@ -806,6 +808,7 @@ select:focus-visible,
   margin: var(--space-0);
   font-size: var(--text-sm);
   color: var(--text-primary);
+  overflow-wrap: anywhere;
 }
 
 .details-value.is-mono {

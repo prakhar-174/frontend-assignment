@@ -2,4 +2,11 @@ node_modules/
 .DS_Store
 .vercel/
 dist/
+.vite/
+coverage/
 .agents/
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*

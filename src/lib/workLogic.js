@@ -127,6 +127,8 @@ export function buildOverloadedItems(items, factor = 5) {
  * Computes totals across all open jobs for the 3 summary filter cards.
  */
 export function getSummaryCounts(items, today) {
+  let open = 0;
+  let done = 0;
   let late = 0;
   let blocked = 0;
   let clientReview = 0;
@@ -134,7 +136,11 @@ export function getSummaryCounts(items, today) {
   let dueNext = 0;
 
   for (const item of items) {
-    if (isDone(item)) continue;
+    if (isDone(item)) {
+      done += 1;
+      continue;
+    }
+    open += 1;
     if (isOverdue(item, today)) late += 1;
     if (item.status === "blocked") blocked += 1;
     if (item.status === "client_review") clientReview += 1;
@@ -146,6 +152,8 @@ export function getSummaryCounts(items, today) {
   }
 
   return {
+    open,
+    done,
     late,
     stuck: blocked + clientReview,
     blocked,

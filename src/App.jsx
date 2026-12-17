@@ -5,7 +5,7 @@ import { SummaryStrip } from "./components/SummaryStrip";
 import { WorkGroup } from "./components/WorkGroup";
 import { WorkRow } from "./components/WorkRow";
 import { useWorkData } from "./hooks/useWorkData";
-import { EMPTY_FILTERS, readUrlState, writeUrlState } from "./lib/urlState";
+import { EMPTY_FILTERS, readUrlState, sanitizeFiltersWithOptions, writeUrlState } from "./lib/urlState";
 import {
   buildOverloadedItems,
   buildPeopleMap,
@@ -64,6 +64,32 @@ function App() {
   const [filters, setFilters] = useState(urlSnapshot.filters);
   const [themeState, setThemeState] = useState(getInitialThemeState);
 
+  const baseItems =
+    dataState === "empty"
+      ? []
+      : dataState === "overloaded"
+        ? buildOverloadedItems(items, 5)
+        : items;
+
+  const peopleMap = buildPeopleMap(people);
+  const counts = getSummaryCounts(baseItems, today);
+  const filterOptions = getFilterOptions(baseItems, people);
+  const effectiveFilters =
+    !loading && baseItems.length > 0
+      ? sanitizeFiltersWithOptions(filters, filterOptions)
+      : filters;
+  const visibleItems = filterWorkItems(baseItems, effectiveFilters, today, peopleMap);
+  const groups = groupWorkItems(visibleItems, today).filter((group) => group.items.length > 0);
+
+  const hasActiveFilters = Boolean(
+    effectiveFilters.summary ||
+      effectiveFilters.client ||
+      effectiveFilters.owner ||
+      effectiveFilters.status ||
+      effectiveFilters.q.trim()
+  );
+  const nextTheme = themeState.theme === "dark" ? "light" : "dark";
+
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", themeState.theme);
   }, [themeState.theme]);
@@ -79,8 +105,8 @@ function App() {
   }, [themeState.hasOverride]);
 
   useEffect(() => {
-    writeUrlState({ dataState, filters });
-  }, [dataState, filters]);
+    writeUrlState({ dataState, filters: effectiveFilters });
+  }, [dataState, effectiveFilters]);
 
   useEffect(() => {
     function handlePopState() {
@@ -91,24 +117,6 @@ function App() {
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
-
-  const baseItems =
-    dataState === "empty"
-      ? []
-      : dataState === "overloaded"
-        ? buildOverloadedItems(items, 5)
-        : items;
-
-  const peopleMap = buildPeopleMap(people);
-  const counts = getSummaryCounts(baseItems, today);
-  const filterOptions = getFilterOptions(baseItems, people);
-  const visibleItems = filterWorkItems(baseItems, filters, today, peopleMap);
-  const groups = groupWorkItems(visibleItems, today).filter((group) => group.items.length > 0);
-
-  const hasActiveFilters = Boolean(
-    filters.summary || filters.client || filters.owner || filters.status || filters.q.trim()
-  );
-  const nextTheme = themeState.theme === "dark" ? "light" : "dark";
 
   function handleToggleTheme() {
     try {
@@ -140,6 +148,11 @@ function App() {
                 aria-label={`Current reference date ${formatFullDate(today)}`}
               >
                 Today: {formatFullDate(today)}
+              </span>
+            )}
+            {!loading && !error && (
+              <span className="today-pill" aria-label={`${counts.open} open and ${counts.done} done jobs`}>
+                {counts.open} open · {counts.done} done
               </span>
             )}
           </div>
@@ -190,7 +203,7 @@ function App() {
           <>
             <SummaryStrip
               counts={counts}
-              activeSummary={filters.summary}
+              activeSummary={effectiveFilters.summary}
               onToggleSummary={(nextSummary) => handleChangeFilter("summary", nextSummary)}
             />
 
@@ -212,7 +225,7 @@ function App() {
             ) : (
               <>
                 <FilterBar
-                  filters={filters}
+                  filters={effectiveFilters}
                   options={filterOptions}
                   visibleCount={visibleItems.length}
                   totalCount={baseItems.length}
@@ -221,10 +234,10 @@ function App() {
                   onClearAll={handleClearAll}
                 />
 
-                {filters.summary && (
+                {effectiveFilters.summary && (
                   <div className="active-filter-bar" role="status">
                     <span>
-                      Summary filter: <strong>{SUMMARY_LABELS[filters.summary]}</strong>
+                      Summary filter: <strong>{SUMMARY_LABELS[effectiveFilters.summary]}</strong>
                     </span>
                     <button
                       type="button"
